@@ -6,8 +6,8 @@ your Mac.
 
 Source: <https://github.com/viperwraith47/AutoSort>
 
-The source is published; no release has been published yet. It builds locally,
-passes its automated tests, and packages into a universal ad-hoc-signed app; see
+The source and a v1.0.0 release are published. It builds locally, passes its
+automated tests, and packages into a universal ad-hoc-signed app; see
 [docs/VERIFICATION.md](docs/VERIFICATION.md) for exactly what has been checked.
 
 ## What it does
@@ -32,18 +32,17 @@ passes its automated tests, and packages into a universal ad-hoc-signed app; see
 
 ## Installation
 
-Download the release ZIP, verify it against `SHA256SUMS`, unzip it, and move
-`AutoSort.app` to your Applications folder.
+Download the release from
+<https://github.com/viperwraith47/AutoSort/releases/latest>, verify the
+asset against `SHA256SUMS`, and either unzip the ZIP or open the DMG and drag
+`AutoSort.app` onto the `Applications` shortcut.
 
-The `.dmg` is the easier option to share: open it and drag `AutoSort.app` onto
-the `Applications` shortcut. It is built by `./scripts/build.sh --release`
-alongside the ZIP.
+The `.dmg` is the easier option to share. It is built by
+`./scripts/build.sh --release` alongside the ZIP.
 
 > AutoSort is ad-hoc signed, not Developer ID signed or notarized. macOS may
 > block it or require an explicit user override. Building from source is
 > available.
-
-There is no downloadable release yet, so build it yourself as described below.
 
 If macOS refuses to open the app, you can approve it yourself in System
 Settings under Privacy & Security. Do not disable Gatekeeper and do not strip
@@ -63,7 +62,7 @@ xcodegen generate
 ./scripts/build.sh --release    # universal, ad-hoc signed app + shareable DMG
 ./scripts/build.sh --dmg        # same as --release
 ./scripts/verify-release.sh
-./scripts/package.sh --version 0.1.0
+./scripts/package.sh --version 1.0.0
 ./scripts/make-icon.swift       # only when changing the app icon
 ```
 
@@ -72,12 +71,12 @@ Outputs:
 | Command | Result |
 |---|---|
 | `./scripts/build.sh` | `.build/products/debug/AutoSort.app` |
-| `./scripts/build.sh --release` | `.build/products/release/AutoSort.app` and `.build/dist/AutoSort-v0.1.0-universal-macos.dmg` |
+| `./scripts/build.sh --release` | `.build/products/release/AutoSort.app` and `.build/dist/AutoSort-v1.0.0-universal-macos.dmg` |
 | `./scripts/build.sh --dmg` | same as `--release` — compiles the app into a shareable DMG |
 | `./scripts/test.sh` | unit and integration XCTest suites |
 | `./scripts/test.sh --ui` | additionally runs the UI suite (needs a GUI session) |
 | `./scripts/verify-release.sh` | architecture, signature, entitlement, size checks |
-| `./scripts/package.sh --version 0.1.0` | `.build/dist/AutoSort-v0.1.0-universal-macos.zip` + `SHA256SUMS` |
+| `./scripts/package.sh --version 1.0.0` | `.build/dist/AutoSort-v1.0.0-universal-macos.zip` + `SHA256SUMS` |
 | `./scripts/make-icon.swift` | regenerates the app icon assets and `AutoSort.icns` |
 
 The Release build is verified before the disk image is created, and the

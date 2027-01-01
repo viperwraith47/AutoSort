@@ -1,13 +1,23 @@
 # Release Notes
 
-## v0.1.0 — unreleased
+## v1.0.0 — 2027-01-01
 
-**Status: source published, no release artifact published yet.**
-
-Source: <https://github.com/viperwraith47/AutoSort>
+Published: <https://github.com/viperwraith47/AutoSort/releases/tag/v1.0.0>
 
 AutoSort is a menu-bar app that watches one folder you choose and moves newly
-arrived files into destination folders according to ordered rules.
+arrived files into destination folders according to ordered rules. It runs
+entirely on your Mac: no account, no telemetry, no network access.
+
+### Download
+
+| Asset | Use |
+|---|---|
+| `AutoSort-v1.0.0-universal-macos.dmg` | Open it and drag `AutoSort.app` onto the Applications shortcut |
+| `AutoSort-v1.0.0-universal-macos.zip` | Unzip and move `AutoSort.app` to Applications |
+| `SHA256SUMS` | Verify with `shasum -a 256 -c SHA256SUMS` |
+
+The app is a universal build for Apple Silicon and Intel with a minimum of
+macOS 15. It is ad-hoc signed, not Developer ID signed or notarized.
 
 ### What is in this version
 
@@ -30,6 +40,36 @@ arrived files into destination folders according to ordered rules.
   de-duplication, temporary-download handling, pause/resume, and permission
   repair.
 - Versioned JSON storage that never silently replaces an unreadable document.
+- A Credits tab naming the author, the source repository, and Codex as the
+  collaborating coding agent.
+
+### Verification status
+
+What was actually checked, and what was not:
+
+- 87 unit tests and 31 integration tests pass on macOS 27.4 (Apple Silicon).
+- `verify-release.sh` passes: universal `arm64`/`x86_64` binary, ad-hoc
+  signature, the expected sandbox entitlements and nothing else, the app icon,
+  and a bundle under 10 MB.
+- The last completed UI test run passed 7 tests before the Credits tab was
+  added. Its updated assertions have not been executed because the test machine
+  was locked; see `docs/VERIFICATION.md`.
+- Not yet run on macOS 15 or on Intel hardware. The deployment target is 15.0,
+  but deployment-target compilation is not runtime verification.
+- **The M0 real-source matrix has not been executed.** Files from Safari,
+  Chrome, Firefox, Mail, Messages, and AirDrop have not each been sampled and
+  verified. Source-specific rules therefore depend on a quarantine-metadata
+  heuristic that is not yet confirmed end to end; treat them as experimental
+  and confirm the result in Activity after the first few moves.
+
+### Signing disclosure
+
+> AutoSort is ad-hoc signed, not Developer ID signed or notarized. macOS may
+> block it or require an explicit user override. Building from source is
+> available.
+
+If macOS refuses to open the app, approve it in System Settings under Privacy &
+Security. Do not disable Gatekeeper and do not strip quarantine attributes.
 
 ### Known limitations
 
@@ -44,27 +84,10 @@ arrived files into destination folders according to ordered rules.
 - Activity history is capped at 50 entries. Files that match no rule are
   recorded as left in place.
 - The `com.apple.quarantine` attribute records a quarantining agent, which is
-  not always the application that produced the file. Source identification is
-  only claimed for acquisition paths that have been confirmed by real samples.
-
-### Signing disclosure
-
-> AutoSort is ad-hoc signed, not Developer ID signed or notarized. macOS may
-> block it or require an explicit user override. Building from source is
-> available.
-
-The downloadable app is a universal build for Apple Silicon and Intel Macs with
-a minimum of macOS 15. It has not been verified running on macOS 15 or on Intel
-hardware; see `docs/VERIFICATION.md` for what has actually been checked.
-
-Two artifacts are produced locally: a `.dmg` for sharing (open it and drag
-`AutoSort.app` onto the Applications shortcut) and a `.zip`. Both are ad-hoc
-signed and covered by `.build/dist/SHA256SUMS`. Neither has been published.
+  not always the application that produced the file.
 
 ### Not yet done
 
-- The M0 six-source real-download matrix has not been executed. It is the
-  blocking gate and requires real samples from Safari, Chrome, Firefox, Mail,
-  Messages, and AirDrop.
-- Public repository creation, push, and release publication have not been
-  performed and require owner authorization.
+- The M0 six-source real-download matrix described above.
+- Runtime verification on macOS 15 and on Intel hardware.
+- A UI test run covering the Credits tab.

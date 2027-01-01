@@ -30,7 +30,7 @@ runtime compatibility.
 | Release entitlements are exactly app-sandbox, user-selected read/write, app-scoped bookmarks | Automated | PASS | `./scripts/verify-release.sh` | 2027-01-01 |
 | Release has no `get-task-allow`, no network client/server, no temporary-exception entitlement | Automated | PASS | `./scripts/verify-release.sh` | 2027-01-01 |
 | Release `LSMinimumSystemVersion` is 15.0 and `LSUIElement` is true | Automated | PASS | `./scripts/verify-release.sh` | 2027-01-01 |
-| Release bundle size under 10,000,000 bytes | Automated | PASS | 5,178,229 bytes measured by `verify-release.sh` | 2027-01-01 |
+| Release bundle size under 10,000,000 bytes | Automated | PASS | 5,281,573 bytes measured by `verify-release.sh` | 2027-01-01 |
 | Privacy manifest is bundled | Automated | PASS | `PrivacyInfo.xcprivacy` present in `AutoSort.app/Contents/Resources/` | 2027-01-01 |
 | App icon is declared and bundled | Automated | PASS | `CFBundleIconName` is `AppIcon`; `Contents/Resources/AppIcon.icns` present and `Assets.car` contains a 1024 px rendition (`./scripts/verify-release.sh`) | 2027-01-01 |
 | DMG volume and `.dmg` file carry the AutoSort icon | Automated | PASS | Mounted image contains `.VolumeIcon.icns`; `NSWorkspace` returns the AutoSort artwork for the mount point and for the built `.dmg` | 2027-01-01 |
@@ -39,6 +39,8 @@ runtime compatibility.
 | Packaging produces `AutoSort-v0.1.0-universal-macos.zip` and `SHA256SUMS` | Automated | PASS | `./scripts/package.sh --version 0.1.0`; archive 1,531,743 bytes; SHA-256 `e22c1b6517c755b43941b8e79ed6ae92fb9675dc6e29886577a67fea6495b3c6` | 2027-01-01 |
 | Checksum file validates | Automated | PASS | `shasum -a 256 -c SHA256SUMS` → `OK` | 2027-01-01 |
 | Extracted archive still passes release verification | Automated | PASS | `ditto -x -k` to a disposable directory, then `./scripts/verify-release.sh --app …/AutoSort.app` | 2027-01-01 |
+| v1.0.0 Release build and packaging | Automated | PASS | `./scripts/build.sh --release` + `./scripts/package.sh --version 1.0.0`; `verify-release.sh` passed; DMG 1,993,152 bytes, ZIP 1,558,823 bytes; `shasum -a 256 -c` → both `OK` | 2027-01-01 |
+| v1.0.0 DMG mounts and the app inside passes release verification | Automated | PASS | Read-only mount; `CFBundleShortVersionString` is 1.0.0; `CFBundleIconName` is AppIcon; `./scripts/verify-release.sh --app <mount>/AutoSort.app` passed | 2027-01-01 |
 | Unit test suite | Automated | PASS | `./scripts/test.sh` → 87 tests, 0 failures | 2027-01-01 |
 | Integration test suite | Automated | PASS | `./scripts/test.sh` → 31 tests, 0 failures, 0 skipped | 2027-01-01 |
 | UI test suite | Automated | PASS | `./scripts/test.sh --ui` → 7 tests, 0 failures (unlocked interactive session) | 2027-01-01 |
