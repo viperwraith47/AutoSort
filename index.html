@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoSort — Downloads, sorted before you look</title>
+  <meta name="description" content="AutoSort is a free, sandboxed macOS menu-bar app that watches one folder and moves new downloads into folders you choose, using ordered rules. Local only, no account, no telemetry.">
+  <meta name="keywords" content="macos, swift, swiftui, menu-bar, file-organizer, downloads, automation, sandboxed, privacy, open-source">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1a">
+  <link rel="canonical" href="https://viperwraith47.github.io/AutoSort/">
+  <link rel="icon" type="image/png" href="assets/icon-180.png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AutoSort — Downloads, sorted before you look">
+  <meta property="og:description" content="A sandboxed macOS menu-bar app that moves new downloads into folders you choose, using ordered rules. Local only, MIT licensed.">
+  <meta property="og:url" content="https://viperwraith47.github.io/AutoSort/">
+  <meta property="og:image" content="https://viperwraith47.github.io/AutoSort/assets/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <style>
+    :root {
+      --ink: #0a0f1a;
+      --ink-raised: #0e1626;
+      --line: rgba(232, 238, 249, 0.10);
+      --line-strong: rgba(232, 238, 249, 0.20);
+      --text: #e8eef9;
+      --muted: #96a4bd;
+      --blue: #6fa0ff;
+      --blue-deep: #4c86ff;
+      --amber: #ffb020;
+      --amber-ink: #241300;
+      --radius: 14px;
+      --container: 1120px;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 720px;
+      pointer-events: none;
+      background:
+        radial-gradient(760px 420px at 72% 8%, rgba(76, 134, 255, 0.20), transparent 65%),
+        radial-gradient(560px 340px at 18% -6%, rgba(255, 176, 32, 0.07), transparent 70%);
+      z-index: 0;
+    }
+
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:hover { color: #a8c6ff; }
+
+    :focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .skip {
+      position: absolute;
+      left: -999px;
+      top: 12px;
+      z-index: 20;
+      padding: 10px 14px;
+      background: var(--text);
+      color: var(--ink);
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .skip:focus { left: 12px; color: var(--ink); }
+
+    .wrap {
+      width: min(100% - 48px, var(--container));
+      margin-inline: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+      background: rgba(10, 15, 26, 0.88);
+      backdrop-filter: blur(14px);
+    }
+
+    .site-header .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .brand img { width: 26px; height: 26px; border-radius: 7px; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 14px;
+    }
+    .nav a { color: var(--muted); text-decoration: none; }
+    .nav a:hover { color: var(--text); }
+    .nav a.nav-github { color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 96px 0 72px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+      gap: 56px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .eyebrow span { color: var(--amber); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 5.2vw, 4.1rem);
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+      font-weight: 680;
+      text-wrap: balance;
+    }
+    h1 .soft { color: var(--muted); }
+
+    .lede {
+      margin: 24px 0 0;
+      max-width: 36em;
+      font-size: clamp(1.02rem, 1.4vw, 1.16rem);
+      color: #c3cde0;
+      text-wrap: pretty;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 640;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+    .button svg { width: 17px; height: 17px; flex: none; }
+
+    .button-primary {
+      background: var(--amber);
+      color: var(--amber-ink);
+      box-shadow: 0 10px 30px -12px rgba(255, 176, 32, 0.55);
+    }
+    .button-primary:hover { background: #ffc14d; color: var(--amber-ink); transform: translateY(-1px); }
+
+    .button-ghost {
+      border-color: var(--line-strong);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .button-ghost:hover { border-color: rgba(232, 238, 249, 0.36); background: rgba(255, 255, 255, 0.05); color: var(--text); }
+
+    .fineprint {
+      margin: 18px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .fineprint a { color: inherit; }
+
+    .hero-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 320px;
+    }
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      width: min(74%, 340px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(111, 160, 255, 0.18);
+      box-shadow: 0 0 0 34px rgba(111, 160, 255, 0.04), 0 0 90px rgba(76, 134, 255, 0.22);
+    }
+    .hero-art img {
+      position: relative;
+      width: min(62%, 240px);
+      height: auto;
+      border-radius: 22.37%;
+      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Sections */
+    section { position: relative; }
+
+    .section {
+      padding: 84px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 44px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3.1vw, 2.4rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 660;
+      text-wrap: balance;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 46ch;
+      justify-self: end;
+      text-wrap: pretty;
+    }
+
+    /* First run */
+    .first-run {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 56px;
+      align-items: center;
+    }
+
+    .steps { counter-reset: step; display: grid; gap: 26px; }
+    .step {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .step::before {
+      content: counter(step, decimal-leading-zero);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--amber);
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 176, 32, 0.35);
+    }
+    .step h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 640;
+      letter-spacing: -0.01em;
+    }
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      text-wrap: pretty;
+    }
+
+    .window {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0d1422;
+      box-shadow:
+        0 40px 90px -40px rgba(0, 0, 0, 0.85),
+        0 0 0 1px var(--line-strong);
+    }
+    .window img { display: block; width: 100%; height: auto; }
+    .caption {
+      margin: 12px 2px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Features */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card {
+      background: var(--ink-raised);
+      padding: 28px 26px 30px;
+      min-height: 190px;
+    }
+    .card .kicker {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      font-weight: 640;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      text-wrap: pretty;
+    }
+
+    /* Boundaries */
+    .boundaries {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 56px;
+      align-items: start;
+    }
+    .boundaries h2 { margin-bottom: 16px; }
+    .boundaries .lede { margin-top: 0; font-size: 15.5px; color: var(--muted); }
+
+    ul.never {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+    }
+    ul.never li {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+      color: #cfd8e8;
+    }
+    ul.never li::before {
+      content: "—";
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    ul.never strong { color: var(--text); font-weight: 620; }
+
+    /* Install */
+    .install {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .install-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 18px;
+    }
+    .install-steps li {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: 14px;
+      font-size: 15.5px;
+      color: #ccd6e6;
+    }
+    .install-steps .num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--amber);
+      padding-top: 3px;
+    }
+
+    .note {
+      border: 1px solid rgba(255, 176, 32, 0.32);
+      background: rgba(255, 176, 32, 0.06);
+      border-radius: 12px;
+      padding: 22px 22px 20px;
+    }
+    .note h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+    .note p { margin: 0; font-size: 13.5px; color: #c8d2e2; }
+    .note + .note { margin-top: 14px; }
+
+    .specs {
+      margin: 28px 0 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--line);
+    }
+    .specs div { background: var(--ink); padding: 14px 16px; }
+    .specs dt {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .specs dd { margin: 0; font-size: 13.5px; }
+
+    /* Status */
+    .status {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 48px;
+      align-items: start;
+    }
+    .status-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 14px;
+    }
+    .status-list li {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 16px;
+      font-size: 14.5px;
+      color: #ccd6e6;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .status-list .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-top: 3px;
+    }
+    .status-list .tag.gap { color: var(--amber); }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 40px 0 56px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .site-footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px 32px;
+    }
+    .site-footer a { color: var(--muted); }
+    .site-footer a:hover { color: var(--text); }
+    .site-footer p { margin: 0; }
+
+    @media (max-width: 900px) {
+      .hero, .first-run, .boundaries, .install, .status, .section-head {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero { padding-top: 64px; gap: 40px; }
+      .hero-art { min-height: 260px; grid-row: 1; }
+      .hero-art img { width: 176px; }
+      .section-head p { justify-self: start; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .first-run .shot { order: 2; }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 32px, var(--container)); }
+      .nav a:not(.nav-github) { display: none; }
+      .section { padding: 64px 0; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .card { min-height: 0; }
+      .specs { grid-template-columns: minmax(0, 1fr); }
+      .status-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      .actions .button { width: 100%; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .button { transition: none; }
+      .button:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">
+        <img src="assets/icon-180.png" alt="" width="26" height="26">
+        <span>AutoSort</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#first-run">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#limits">Limits</a>
+        <a href="#install">Install</a>
+        <a class="nav-github" href="https://github.com/viperwraith47/AutoSort">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow">macOS 15+ <span>·</span> Universal <span>·</span> MIT</p>
+          <h1 id="hero-title">Downloads, sorted<br><span class="soft">before you look.</span></h1>
+          <p class="lede">
+            AutoSort is a sandboxed menu-bar app that watches one folder you choose and moves
+            new files into the places you already keep them. Ordered rules, atomic moves,
+            nothing leaving your Mac.
+          </p>
+          <div class="actions">
+            <a class="button button-primary" href="https://github.com/viperwraith47/AutoSort/releases/latest">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              Download v1.0.0
+            </a>
+            <a class="button button-ghost" href="https://github.com/viperwraith47/AutoSort">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+              View source
+            </a>
+          </div>
+          <p class="fineprint">
+            Free and open source. Ad-hoc signed, not notarized —
+            <a href="#install">first-launch note</a>.
+          </p>
+        </div>
+
+        <div class="hero-art">
+          <img src="assets/icon-512.png" alt="AutoSort app icon: a white folder with an amber arrow dropping into it, on a blue rounded square" width="512" height="512">
+        </div>
+      </section>
+    </div>
+
+    <div class="wrap">
+      <section class="section" id="first-run" aria-labelledby="first-run-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">01 — First run</p>
+            <h2 id="first-run-title">Three decisions, then it stays out of the way.</h2>
+          </div>
+          <p>AutoSort is a menu-bar app, not a window you keep open. The setup window appears once, and only moves files after you press Start Monitoring.</p>
+        </div>
+
+        <div class="first-run">
+          <ol class="steps">
+            <li class="step">
+              <div>
+                <h3>Choose the folder to watch</h3>
+                <p>One folder, granted through the system panel. Only its direct contents are watched — subfolders and existing files are left alone.</p>
+              </div>
+            </li>
+            <li class="step">
+              <div>
+                <h3>Write or import rules</h3>
+                <p>Match a source app, a file type, a filename pattern, or any combination. The priority order is spelled out in the interface.</p>
+              </div>
+            </li>
+            <li class="step">
+              <div>
+                <h3>Start monitoring</h3>
+                <p>New files settle, get identified, and move to the best match. Everything else stays exactly where it is.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="shot">
+            <div class="window">
+              <img src="assets/setup-window.png" alt="The AutoSort setup window showing folder selection, rule creation, and monitoring controls" width="1040" height="1184">
+            </div>
+            <p class="caption">First-run setup, captured from the Release build.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="wrap">
+      <section class="section" id="features" aria-labelledby="features-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">02 — What it does</p>
+            <h2 id="features-title">Small surface, careful behaviour.</h2>
+          </div>
+          <p>Every feature is built around one promise: a file either moves once, safely, or stays where it is and the app can tell you why.</p>
+        </div>
+
+        <div class="grid">
+          <article class="card">
+            <span class="kicker">Rules</span>
+            <h3>Decisions you can explain</h3>
+            <p>Source-specific rules beat generic ones, then more conditions win, then list order. The same sentence appears in the app, so a move is never a mystery.</p>
+          </article>
+          <article class="card">
+            <span class="kicker">Moves</span>
+            <h3>Same disk, one atomic rename</h3>
+            <p>No copy-and-delete. Collisions get a timestamped name. AutoSort never overwrites a file, and refuses destinations that would break the rules.</p>
+          </article>
+          <article class="card">
+            <span class="kicker">Privacy</span>
+            <h3>Offline by construction</h3>
+            <p>Sandboxed with user-selected folders and app-scoped bookmarks. The bundle has no network entitlement, no account, no telemetry, and no auto-update.</p>
+          </article>
+          <article class="card">
+            <span class="kicker">Watching</span>
+            <h3>Only what is new</h3>
+            <p>FSEvents plus a top-level reconciliation pass. Temporary downloads are ignored until they settle and are renamed into place.</p>
+          </article>
+          <article class="card">
+            <span class="kicker">Activity</span>
+            <h3>A receipt for every attempt</h3>
+            <p>The last 50 routing attempts are recorded, including left-in-place and failures with actionable text. Reveal in Finder works when permission still allows it.</p>
+          </article>
+          <article class="card">
+            <span class="kicker">Portability</span>
+            <h3>Rules you can carry</h3>
+            <p>Export conditions, order, and enabled state. Import shows a preview first, assigns fresh identifiers, and requires destinations to be authorized again.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <div class="wrap">
+      <section class="section" id="limits" aria-labelledby="limits-title">
+        <div class="boundaries">
+          <div>
+            <p class="eyebrow">03 — Boundaries</p>
+            <h2 id="limits-title">What it will never do.</h2>
+            <p class="lede">The limits are part of the design, not a missing feature list. A file mover is only trustworthy if it refuses the risky move.</p>
+          </div>
+          <ul class="never">
+            <li><span><strong>No network connection.</strong> There is no network entitlement in the app at all; links on this page open your browser, not the app.</span></li>
+            <li><span><strong>No overwriting.</strong> If the destination name exists, the move is refused or given a new timestamped name.</span></li>
+            <li><span><strong>No cross-volume copy-and-delete.</strong> Moves stay inside one local filesystem volume.</span></li>
+            <li><span><strong>No recursive watching or backfill.</strong> Subfolders, packages, aliases, hidden files, and files that already exist are ignored.</span></li>
+            <li><span><strong>No scripts or folder creation.</strong> AutoSort moves files; it does not run commands or build a folder tree.</span></li>
+            <li><span><strong>No undo.</strong> Moves are real moves. Activity tells you where a file went.</span></li>
+            <li><span><strong>No accounts or analytics.</strong> No sign-in, no tracking, no cloud sync, no automatic updates.</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="wrap">
+      <section class="section" id="install" aria-labelledby="install-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">04 — Install</p>
+            <h2 id="install-title">Open the disk image, drag it over.</h2>
+          </div>
+          <p>The app is a universal build for Apple Silicon and Intel, with a minimum of macOS 15. It is ad-hoc signed, which macOS treats with suspicion on first launch.</p>
+        </div>
+
+        <div class="install">
+          <div>
+            <ol class="install-steps">
+              <li><span class="num">01</span><span>Download the DMG from the <a href="https://github.com/viperwraith47/AutoSort/releases/latest">latest release</a>. The <a href="https://github.com/viperwraith47/AutoSort/releases/latest/download/AutoSort-v1.0.0-universal-macos.dmg">direct download</a> is <code>AutoSort-v1.0.0-universal-macos.dmg</code>.</span></li>
+              <li><span class="num">02</span><span>Open the image and drag <strong>AutoSort</strong> onto the <strong>Applications</strong> shortcut.</span></li>
+              <li><span class="num">03</span><span>Launch it from Applications. There is no Dock icon: AutoSort lives in the menu bar.</span></li>
+              <li><span class="num">04</span><span>Verify the download if you like: <code>shasum -a 256 -c SHA256SUMS</code> against the two release assets.</span></li>
+            </ol>
+
+            <dl class="specs">
+              <div><dt>Requires</dt><dd>macOS 15 Sequoia or later</dd></div>
+              <div><dt>Architectures</dt><dd>Apple Silicon and Intel</dd></div>
+              <div><dt>License</dt><dd>MIT</dd></div>
+              <div><dt>Price</dt><dd>Free</dd></div>
+            </dl>
+          </div>
+
+          <div>
+            <div class="note">
+              <h3>First launch may be blocked</h3>
+              <p>AutoSort is ad-hoc signed, not Developer ID signed or notarized. If macOS refuses the first launch, open System Settings → Privacy &amp; Security and choose <strong>Open Anyway</strong>. Do not disable Gatekeeper or strip quarantine attributes.</p>
+            </div>
+            <div class="note">
+              <h3>Built from source instead</h3>
+              <p>Xcode with Swift 6 and XcodeGen are required. Clone the repository, run <code>xcodegen generate</code>, then <code>./scripts/build.sh --release</code> to produce the app and DMG yourself.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="wrap">
+      <section class="section" id="status" aria-labelledby="status-title">
+        <div class="status">
+          <div>
+            <p class="eyebrow">05 — Status</p>
+            <h2 id="status-title">Published at 1.0.0, with the gaps written down.</h2>
+            <p class="lede">A version number is not a claim that everything was tested. This is what has actually been run, and what has not.</p>
+          </div>
+          <ul class="status-list">
+            <li><span class="tag">Passed</span><span>87 unit tests and 31 integration tests on macOS 27.4, Apple Silicon. Release checks cover the universal binary, sandbox entitlements, ad-hoc signature, app icon, and the 10 MB budget.</span></li>
+            <li><span class="tag gap">Not run</span><span>macOS 15 runtime and Intel hardware. The deployment target is 15.0; compiling for it is not the same as running on it.</span></li>
+            <li><span class="tag gap">Pending</span><span>The UI test run covering the Credits tab. The screen was locked when it was last attempted.</span></li>
+            <li><span class="tag gap">Known gap</span><span>The six-source real-download matrix — Safari, Chrome, Firefox, Mail, Messages, AirDrop — has not been completed. Source-specific rules rely on quarantine metadata and should be treated as experimental until confirmed in Activity.</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Made by <a href="https://github.com/viperwraith47">Tanush Kulkarni</a>, built with Codex. MIT licensed.</p>
+      <p><a href="https://github.com/viperwraith47/AutoSort">Source</a> · <a href="https://github.com/viperwraith47/AutoSort/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/viperwraith47/AutoSort/blob/main/docs/VERIFICATION.md">Verification</a> · <a href="https://github.com/viperwraith47/AutoSort/releases">Releases</a></p>
+    </div>
+  </footer>
+</body>
+</html>
