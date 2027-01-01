@@ -41,6 +41,7 @@ runtime compatibility.
 | Extracted archive still passes release verification | Automated | PASS | `ditto -x -k` to a disposable directory, then `./scripts/verify-release.sh --app …/AutoSort.app` | 2027-01-01 |
 | v1.0.0 Release build and packaging | Automated | PASS | `./scripts/build.sh --release` + `./scripts/package.sh --version 1.0.0`; `verify-release.sh` passed; DMG 1,993,152 bytes, ZIP 1,558,823 bytes; `shasum -a 256 -c` → both `OK` | 2027-01-01 |
 | v1.0.0 DMG mounts and the app inside passes release verification | Automated | PASS | Read-only mount; `CFBundleShortVersionString` is 1.0.0; `CFBundleIconName` is AppIcon; `./scripts/verify-release.sh --app <mount>/AutoSort.app` passed | 2027-01-01 |
+| GitHub release v1.0.0 published with the DMG, ZIP, and `SHA256SUMS` | Manual | PASS | <https://github.com/viperwraith47/AutoSort/releases/tag/v1.0.0> is Latest; the asset digests GitHub reports match the local SHA-256 values, and the DMG URL returns HTTP 200 | 2027-01-01 |
 | Unit test suite | Automated | PASS | `./scripts/test.sh` → 87 tests, 0 failures | 2027-01-01 |
 | Integration test suite | Automated | PASS | `./scripts/test.sh` → 31 tests, 0 failures, 0 skipped | 2027-01-01 |
 | UI test suite | Automated | PASS | `./scripts/test.sh --ui` → 7 tests, 0 failures (unlocked interactive session) | 2027-01-01 |
