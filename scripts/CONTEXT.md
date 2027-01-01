@@ -1,18 +1,19 @@
-# scripts/ — build, test, package, verify
+# Scripts
 
-All scripts are bash, fail loudly, and never publish or upload. Shared paths live in
-`lib/common.sh` — read it first.
+Build, test, release verification, packaging, icon generation, and shared shell helpers.
 
-| Script | Use |
+## Open for
+
+| Job | Read first |
 |---|---|
-| `build.sh` | `./scripts/build.sh` = Debug; `--release` or `--dmg` = universal ad-hoc-signed Release + DMG |
-| `test.sh` | Unit + integration; `--ui` adds the UI target (needs an interactive session) |
-| `verify-release.sh` | Checks the Release bundle: architectures, ad-hoc signature, entitlements, icon, deployment target, size budget |
-| `package.sh` | `--version x.y.z` → ZIP + `SHA256SUMS` in `.build/dist`, after `verify-release.sh` passes |
-| `inspect-quarantine.sh` | Read-only: prints the quarantine metadata AutoSort would read for a folder |
-| `make-icon.swift` | Regenerates the app icon PNGs and `AppIcon.icns` from code |
-| `set-file-icon.swift` | Applies a custom Finder icon to a file or folder |
-| `support/quarantine-inspector.swift` | Helper used by `inspect-quarantine.sh` |
+| Shell conventions and shared checks | `lib/common.sh` |
+| Build app | `build.sh` |
+| Run tests | `test.sh` |
+| Verify release bundle | `verify-release.sh` |
+| Make ZIP and checksums | `package.sh` |
+| Make app icon | `make-icon.swift` |
 
-Skip `.build/` output. `project.yml` (repo root) is the XcodeGen spec — regenerate with
-`xcodegen generate` after editing it.
+## Skip
+
+Skip package and publish-adjacent scripts when only running tests. Scripts are local-only:
+they do not publish, push, or upload. Never edit generated build output as source.

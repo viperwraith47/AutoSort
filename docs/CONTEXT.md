@@ -1,12 +1,20 @@
-# docs/ — documentation and evidence
+# Documentation
 
-| File | What it is | Read when |
-|---|---|---|
-| `VERIFICATION.md` | What was actually run, on what hardware, and what was not | Before claiming anything works |
-| `ARCHITECTURE.md` | Module boundary, concurrency model, routing pipeline | Before changing Core or Services |
-| `MANUAL-TEST-CHECKLIST.md` | Hand-run checks to tick on a real desktop | Doing a release |
-| `M0-SPIKE-PROCEDURE.md` | The blocking source-detection feasibility gate (open) | Anything touching source-app rules |
-| `examples/AutoSort-Rules.example.json` | A sample rule document | Rule import/export work |
-| `images/` | `app-icon.png`, `setup-window.png` for docs | Writing docs that need a picture |
+Project truth, architecture notes, verification evidence, release notes, and spike
+procedures live here.
 
-`PLAN.md` at the repo root is the implementation contract. `RELEASE_NOTES.md` describes 1.0.0.
+## Open for
+
+| Job | Read first |
+|---|---|
+| What was actually run | `VERIFICATION.md` |
+| Runtime architecture | `ARCHITECTURE.md` |
+| Source/quarantine feasibility | `M0-SPIKE-PROCEDURE.md` |
+| Release history | `RELEASE_NOTES.md` |
+| Images and captures | `images/` |
+
+## Skip
+
+Skip verification claims that are not in `VERIFICATION.md`. Skip spike notes when working
+on unrelated UI or persistence changes. Treat dated results as evidence from that run,
+not as a guarantee for a different OS, machine, or release.

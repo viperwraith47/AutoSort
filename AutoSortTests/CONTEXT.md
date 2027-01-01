@@ -1,20 +1,18 @@
-# AutoSortTests/ — unit tests
+# Unit tests
 
-Fast XCTest coverage of the pure logic in `AutoSort/Core` and the small helpers in `Services`.
-No real sleeps: time is driven by a manual clock.
+XCTest coverage for pure routing, matching, persistence, and activity behavior.
 
-| File | Covers |
+## Open for
+
+| Job | Read first |
 |---|---|
-| `RuleMatchingTests.swift` | Predicates, priority, tie-breaking |
-| `GlobTests.swift` | Filename pattern matching |
-| `MoveNamingTests.swift` | Collision names and timestamps |
-| `FileTypeTests.swift` | File-type classification |
-| `QuarantineParsingTests.swift` | Parsing quarantine metadata |
-| `SourceIdentityTests.swift` | Source-app identity rules |
-| `ReadinessTrackerTests.swift` | When a download counts as settled |
-| `ImportExportTests.swift` | Rule document round-trip |
-| `PersistenceTests.swift` | Versioned JSON store |
-| `TestSupport.swift` | Shared fixtures — read this first when adding a test |
+| Test helpers and fixtures | `TestSupport.swift` |
+| Rule matching | files named for predicates, globs, extensions, or sources |
+| Priority behavior | files named for priority or rule ordering |
+| Persistence | files named for persistence, import, export, or schema |
+| Activity history | files named for activity |
 
-Skip `.build/` and generated results. Behavior naming: `testVerbOutcome()`.
-Evidence goes to `docs/VERIFICATION.md`, not here.
+## Skip
+
+Skip unrelated test files when debugging one behavior. Do not treat test names as proof of
+passing status; read `docs/VERIFICATION.md` for recorded command output and dates.

@@ -1,12 +1,18 @@
-# AutoSortUITests/ — UI tests
+# UI tests
 
-Drives the built app through XCUITest. Needs an interactive macOS session (not a locked
-screen or headless runner). Run with `./scripts/test.sh --ui`.
+XCUITest coverage for onboarding, menu-bar status, settings, rule controls, credits, and
+privacy/limitations text.
 
-| File | Covers |
+## Open for
+
+| Job | Read first |
 |---|---|
-| `OnboardingUITests.swift` | First-run flow |
-| `UITestSupport.swift` | Launch and query helpers |
+| Shared UI setup | `IntegrationSupport.swift` and test support files in this folder |
+| Onboarding | `OnboardingUITests.swift` |
+| Settings and tabs | files named for settings or credits |
+| Menu-bar popover | files named for popover or menu bar |
 
-A UI run counts only when it is recorded in `docs/VERIFICATION.md`. The Credits-tab UI run
-is listed there as pending.
+## Skip
+
+Skip filesystem integration tests when investigating a view assertion. The system folder
+chooser is a separate process and may require a manual check; consult `docs/VERIFICATION.md`.

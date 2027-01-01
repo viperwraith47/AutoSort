@@ -1,15 +1,19 @@
-# AutoSortIntegrationTests/ — integration tests
+# Integration tests
 
-Exercise the app's real filesystem and sandbox paths against disposable folders.
-Never point these at a personal Downloads folder.
+Tests for filesystem moves, folder authorization boundaries, readiness, watcher events,
+collisions, pause/resume, and end-to-end routing.
 
-| File | Covers |
+## Open for
+
+| Job | Read first |
 |---|---|
-| `RoutingCoordinatorTests.swift` | End-to-end routing of a new file |
-| `ExclusiveFileMoverTests.swift` | Atomic move, collision handling, refusals |
-| `DestinationValidatorTests.swift` | Which destinations are refused |
-| `FSEventsWatcherTests.swift` | Watching and event delivery |
-| `BookmarkRoundTripTests.swift` | Security-scoped bookmark round trip |
-| `IntegrationSupport.swift` | Temp-folder helpers — read first |
+| Shared fixtures | `IntegrationSupport.swift` |
+| Move and collision behavior | files named for moves, collisions, or destinations |
+| Watcher behavior | files named for FSEvents, readiness, reconciliation, or watcher |
+| Bookmark and sandbox-adjacent behavior | files named for bookmarks or authorization |
+| Pause and resume | files named for pause or resume |
 
-Evidence from a run is recorded in `docs/VERIFICATION.md` with the date and OS.
+## Skip
+
+Skip unit-test-only implementation details when investigating integration behavior. These
+run in test processes, so do not assume they prove behavior inside the sandboxed app.
