@@ -68,7 +68,7 @@ final class MenuBarUITests: AutoSortUITestCase {
         )
     }
 
-    func testSettingsOpensWithAllThreeTabs() {
+    func testSettingsOpensWithAllFourTabs() {
         _ = launchApp()
         let window = onboardingWindow()
         XCTAssertTrue(window.waitForExistence(timeout: 20))
@@ -82,6 +82,18 @@ final class MenuBarUITests: AutoSortUITestCase {
         XCTAssertTrue(rulesTab.waitForExistence(timeout: 15), "Settings should open on the Rules tab")
         XCTAssertTrue(tab(named: "Activity").exists)
         XCTAssertTrue(tab(named: "General").exists)
+        XCTAssertTrue(tab(named: "Credits").exists)
+
+        tab(named: "Credits").click()
+        XCTAssertTrue(
+            waitForText(containing: "Tanush Kulkarni"),
+            "The author must be credited with a profile link"
+        )
+        XCTAssertTrue(
+            waitForText(containing: "OpenAI's coding agent"),
+            "Codex must be credited"
+        )
+        XCTAssertTrue(waitForText(containing: "MIT"))
     }
 
     func testRulesTabExplainsPriorityAndRequiresAFolder() {

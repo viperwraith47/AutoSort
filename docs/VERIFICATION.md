@@ -81,8 +81,9 @@ the sandboxed app on a user's machine:
 They cover the fresh-install onboarding window and its four steps, Start
 Monitoring being disabled until a folder is authorized, dismissing onboarding
 while keeping exactly one menu bar item, the popover's status text and actions,
-the Settings window with its three tabs, the priority explanation and disabled
-Add Rule state when no watched folder exists, and the privacy/limitations text.
+the Settings window with its four tabs (including the Credits tab's author and
+Codex credit), the priority explanation and disabled Add Rule state when no
+watched folder exists, and the privacy/limitations text.
 
 The UI tests do **not** complete a folder selection: `NSOpenPanel` runs in a
 separate system process and its confirm button is not reliably drivable from
@@ -93,8 +94,9 @@ Both suites need an unlocked interactive macOS session. The combined
 re-run attempting the same command could not complete because the machine's
 screen locked mid-run (the window server stops servicing XCUITest while the
 session is locked). That is an environment condition, not a test result: the
-last completed run is the one recorded above, and the UI sources have not
-changed since it passed.
+last completed run is the one recorded above. The Credits tab and its
+assertions were added after that run, so the UI suite needs to be re-run on an
+unlocked session before those assertions are treated as passing.
 
 ## Manual
 

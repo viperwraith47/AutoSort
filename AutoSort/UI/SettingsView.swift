@@ -9,6 +9,7 @@ struct SettingsView: View {
         case rules
         case activity
         case general
+        case credits
 
         var id: String { rawValue }
         var title: String {
@@ -16,6 +17,7 @@ struct SettingsView: View {
             case .rules: return "Rules"
             case .activity: return "Activity"
             case .general: return "General"
+            case .credits: return "Credits"
             }
         }
         var symbol: String {
@@ -23,6 +25,7 @@ struct SettingsView: View {
             case .rules: return "list.bullet"
             case .activity: return "clock"
             case .general: return "gearshape"
+            case .credits: return "heart"
             }
         }
     }
@@ -40,6 +43,10 @@ struct SettingsView: View {
             GeneralSettingsView(model: model)
                 .tabItem { Label(SettingsTab.general.title, systemImage: SettingsTab.general.symbol) }
                 .tag(SettingsTab.general)
+
+            CreditsView()
+                .tabItem { Label(SettingsTab.credits.title, systemImage: SettingsTab.credits.symbol) }
+                .tag(SettingsTab.credits)
         }
         .frame(width: Layout.settingsWidth, height: Layout.settingsHeight)
         .presentedErrorAlert(model)
