@@ -4,7 +4,7 @@
 #
 # Checks the Release bundle against the contract in PLAN.md: universal
 # architectures, ad-hoc signature, sandbox entitlements and nothing else,
-# deployment target, menu-bar-only presentation, and the size budget.
+# app icon, deployment target, menu-bar-only presentation, and the size budget.
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
@@ -26,6 +26,7 @@ done
 
 require_command codesign "codesign ships with the Xcode command line tools."
 require_command lipo "lipo ships with the Xcode command line tools."
+require_command iconutil "iconutil ships with macOS."
 
 FAILURES=0
 
@@ -98,6 +99,38 @@ if [[ -f "$INFO_PLIST" ]]; then
     [[ "$IS_AGENT" == "true" ]] \
         && pass "LSUIElement is true (menu-bar app, no Dock icon)" \
         || failure "LSUIElement is true (found '${IS_AGENT}')"
+
+    ICON_NAME="$(plist_value "$INFO_PLIST" CFBundleIconName || true)"
+    [[ "$ICON_NAME" == "AppIcon" ]] \
+        && pass "CFBundleIconName is AppIcon" \
+        || failure "CFBundleIconName is AppIcon (found '${ICON_NAME}')"
+fi
+
+# The icon must survive into the bundle, otherwise Finder, Get Info, and the
+# packaged disk image all fall back to the generic application icon.
+ICON_FILE="$APP/Contents/Resources/AppIcon.icns"
+ASSETS_CAR="$APP/Contents/Resources/Assets.car"
+if [[ -f "$ICON_FILE" ]]; then
+    pass "app icon is bundled at Contents/Resources/AppIcon.icns"
+
+    # actool stores the full-size renditions in Assets.car and keeps the legacy
+    # .icns small, so check the catalog when assetutil is available.
+    if [[ -f "$ASSETS_CAR" ]] \
+        && ASSETUTIL="$(xcrun --find assetutil 2>/dev/null)" \
+        && "$ASSETUTIL" --info "$ASSETS_CAR" 2>/dev/null | grep -q '"PixelWidth" : 1024'; then
+        pass "asset catalog contains a 1024 px app icon"
+    else
+        ICON_CHECK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/autosort-iconcheck.XXXXXX")"
+        if iconutil -c iconset "$ICON_FILE" -o "$ICON_CHECK_DIR/AppIcon.iconset" >/dev/null 2>&1 \
+            && [[ -f "$ICON_CHECK_DIR/AppIcon.iconset/icon_512x512@2x.png" ]]; then
+            pass "app icon includes 1024 px artwork and all smaller sizes"
+        else
+            failure "app icon includes 1024 px artwork and all smaller sizes"
+        fi
+        /bin/rm -rf "$ICON_CHECK_DIR"
+    fi
+else
+    failure "app icon is bundled at Contents/Resources/AppIcon.icns"
 fi
 
 if [[ -x "$EXECUTABLE" ]]; then

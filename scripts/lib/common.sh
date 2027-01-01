@@ -83,13 +83,27 @@ create_dmg() {
         /bin/rm -f "$destination"
     fi
 
+    # A read-write image is built first because the volume icon lives on the
+    # volume root as `.VolumeIcon.icns` plus a Finder custom-icon flag, and a
+    # read-only compressed image cannot be modified after creation.
+    local readwrite="$staging/AutoSort-rw.dmg"
     /usr/bin/hdiutil create \
         -volname "AutoSort $version" \
         -srcfolder "$volume" \
-        -format UDZO \
+        -format UDRW \
         -ov \
         -quiet \
-        "$destination"
+        "$readwrite"
+
+    set_volume_icon "$app" "$readwrite" "$staging"
+
+    /usr/bin/hdiutil convert \
+        "$readwrite" \
+        -format UDZO \
+        -imagekey zlib-level=9 \
+        -ov \
+        -quiet \
+        -o "$destination"
 
     /bin/rm -rf "$staging"
 
@@ -103,6 +117,99 @@ create_dmg() {
     if ! codesign --force --sign - "$destination" >/dev/null 2>&1; then
         printf 'warning: could not ad-hoc sign the disk image; the app inside is still signed\n' >&2
     fi
+
+    # Applied last: a resource fork added after signing is not covered by the
+    # image signature and does not disturb it.
+    set_image_file_icon "$destination" "$app"
+}
+
+# actool rewrites AppIcon.icns inside the bundle with only the small legacy
+# sizes and keeps the large renditions in Assets.car. Finder's custom-icon
+# machinery needs the full-size .icns, so prefer the checked-in source.
+app_icon() {
+    local app="$1"
+    local source="$ROOT_DIR/AutoSort/Resources/AppIcon.icns"
+    local bundled="$app/Contents/Resources/AppIcon.icns"
+    if [[ -f "$source" ]]; then
+        printf '%s\n' "$source"
+    elif [[ -f "$bundled" ]]; then
+        printf '%s\n' "$bundled"
+    fi
+}
+
+# `hdiutil create -volicon` was removed from recent macOS releases, so the icon
+# is installed on a mounted read-write image instead.
+set_volume_icon() {
+    local app="$1"
+    local image="$2"
+    local staging="$3"
+    local icon
+    icon="$(app_icon "$app")"
+
+    if [[ -z "$icon" ]]; then
+        printf 'warning: no app icon found; the disk image will use the default volume icon\n' >&2
+        return 0
+    fi
+
+    local mountpoint="$staging/mount"
+    mkdir -p "$mountpoint"
+
+    if ! /usr/bin/hdiutil attach \
+        "$image" \
+        -readwrite \
+        -nobrowse \
+        -noautoopen \
+        -mountpoint "$mountpoint" \
+        -quiet; then
+        printf 'warning: could not mount the writable image to set its icon\n' >&2
+        return 0
+    fi
+
+    /bin/cp "$icon" "$mountpoint/.VolumeIcon.icns"
+    if command -v SetFile >/dev/null 2>&1; then
+        # Finder uses this flag, together with .VolumeIcon.icns, to draw the
+        # custom volume icon.
+        SetFile -a C "$mountpoint" >/dev/null 2>&1 || true
+    fi
+    # Also go through NSWorkspace, which sets the flag correctly on APFS
+    # volumes where the legacy SetFile path can silently do nothing.
+    if command -v swift >/dev/null 2>&1; then
+        swift "$ROOT_DIR/scripts/set-file-icon.swift" "$icon" "$mountpoint" >/dev/null 2>&1 || true
+    fi
+
+    if ! /usr/bin/hdiutil detach "$mountpoint" -quiet; then
+        /usr/bin/hdiutil detach "$mountpoint" -force -quiet || true
+    fi
+}
+
+# Gives the .dmg file itself the app icon in Finder, which VolumeIcon alone
+# does not do.
+set_image_file_icon() {
+    local image="$1"
+    local app="$2"
+    local icon
+    icon="$(app_icon "$app")"
+
+    [[ -n "$icon" ]] || return 0
+
+    if command -v swift >/dev/null 2>&1 \
+        && swift "$ROOT_DIR/scripts/set-file-icon.swift" "$icon" "$image" >/dev/null 2>&1 \
+        && xattr "$image" 2>/dev/null | grep -qx "com.apple.ResourceFork"; then
+        return 0
+    fi
+
+    # Legacy fallback for machines without a Swift toolchain.
+    command -v Rez >/dev/null 2>&1 || return 0
+    command -v DeRez >/dev/null 2>&1 || return 0
+    command -v SetFile >/dev/null 2>&1 || return 0
+
+    local staging
+    staging="$(mktemp -d "${TMPDIR:-/tmp}/autosort-icon.XXXXXX")"
+    if /usr/bin/DeRez -only icns "$icon" > "$staging/icon.rsrc" 2>/dev/null; then
+        /usr/bin/Rez -append "$staging/icon.rsrc" -o "$image" >/dev/null 2>&1 || true
+        SetFile -a C "$image" >/dev/null 2>&1 || true
+    fi
+    /bin/rm -rf "$staging"
 }
 
 # Writes SHA256SUMS covering every release artifact in a directory.

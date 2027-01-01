@@ -30,11 +30,13 @@ runtime compatibility.
 | Release entitlements are exactly app-sandbox, user-selected read/write, app-scoped bookmarks | Automated | PASS | `./scripts/verify-release.sh` | 2027-01-01 |
 | Release has no `get-task-allow`, no network client/server, no temporary-exception entitlement | Automated | PASS | `./scripts/verify-release.sh` | 2027-01-01 |
 | Release `LSMinimumSystemVersion` is 15.0 and `LSUIElement` is true | Automated | PASS | `./scripts/verify-release.sh` | 2027-01-01 |
-| Release bundle size under 10,000,000 bytes | Automated | PASS | 4,846,757 bytes measured by `verify-release.sh` | 2027-01-01 |
+| Release bundle size under 10,000,000 bytes | Automated | PASS | 5,178,229 bytes measured by `verify-release.sh` | 2027-01-01 |
 | Privacy manifest is bundled | Automated | PASS | `PrivacyInfo.xcprivacy` present in `AutoSort.app/Contents/Resources/` | 2027-01-01 |
-| `./scripts/build.sh --release` produces a shareable DMG | Automated | PASS | `.build/dist/AutoSort-v0.1.0-universal-macos.dmg`, 1,744,009 bytes, `hdiutil verify` VALID, image ad-hoc signed | 2027-01-01 |
+| App icon is declared and bundled | Automated | PASS | `CFBundleIconName` is `AppIcon`; `Contents/Resources/AppIcon.icns` present and `Assets.car` contains a 1024 px rendition (`./scripts/verify-release.sh`) | 2027-01-01 |
+| DMG volume and `.dmg` file carry the AutoSort icon | Automated | PASS | Mounted image contains `.VolumeIcon.icns`; `NSWorkspace` returns the AutoSort artwork for the mount point and for the built `.dmg` | 2027-01-01 |
+| `./scripts/build.sh --release` produces a shareable DMG | Automated | PASS | `.build/dist/AutoSort-v0.1.0-universal-macos.dmg`, about 1.98 MB including the custom-icon resource, `hdiutil verify` VALID, image ad-hoc signed | 2027-01-01 |
 | DMG mounts with the app and an Applications shortcut, and the app inside still passes release verification | Automated | PASS | Read-only mount; contains `AutoSort.app` and `Applications -> /Applications`; `./scripts/verify-release.sh --app <mount>/AutoSort.app` passed | 2027-01-01 |
-| Packaging produces `AutoSort-v0.1.0-universal-macos.zip` and `SHA256SUMS` | Automated | PASS | `./scripts/package.sh --version 0.1.0`; archive 1,244,276 bytes; SHA-256 `16829672ccf883e7b22fcf31921e02b98df8b1531efdd92a10d07fd1191011be` | 2027-01-01 |
+| Packaging produces `AutoSort-v0.1.0-universal-macos.zip` and `SHA256SUMS` | Automated | PASS | `./scripts/package.sh --version 0.1.0`; archive 1,531,743 bytes; SHA-256 `e22c1b6517c755b43941b8e79ed6ae92fb9675dc6e29886577a67fea6495b3c6` | 2027-01-01 |
 | Checksum file validates | Automated | PASS | `shasum -a 256 -c SHA256SUMS` → `OK` | 2027-01-01 |
 | Extracted archive still passes release verification | Automated | PASS | `ditto -x -k` to a disposable directory, then `./scripts/verify-release.sh --app …/AutoSort.app` | 2027-01-01 |
 | Unit test suite | Automated | PASS | `./scripts/test.sh` → 87 tests, 0 failures | 2027-01-01 |

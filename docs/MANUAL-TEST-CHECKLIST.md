@@ -88,6 +88,10 @@ while testing, and never use real work files.
 
 ## Release checks
 
+- [ ] `AutoSort.app` shows the AutoSort icon in Finder and in Get Info, not the
+      generic application icon.
+- [ ] The mounted disk image’s volume, and the `.dmg` file itself, show the
+      AutoSort icon in Finder.
 - [ ] Run on macOS 15 and on a current supported macOS.
 - [ ] Run natively on Apple Silicon.
 - [ ] Run on Intel before claiming Intel runtime verification.

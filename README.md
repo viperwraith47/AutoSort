@@ -64,6 +64,7 @@ xcodegen generate
 ./scripts/build.sh --dmg        # same as --release
 ./scripts/verify-release.sh
 ./scripts/package.sh --version 0.1.0
+./scripts/make-icon.swift       # only when changing the app icon
 ```
 
 Outputs:
@@ -77,6 +78,7 @@ Outputs:
 | `./scripts/test.sh --ui` | additionally runs the UI suite (needs a GUI session) |
 | `./scripts/verify-release.sh` | architecture, signature, entitlement, size checks |
 | `./scripts/package.sh --version 0.1.0` | `.build/dist/AutoSort-v0.1.0-universal-macos.zip` + `SHA256SUMS` |
+| `./scripts/make-icon.swift` | regenerates the app icon assets and `AutoSort.icns` |
 
 The Release build is verified before the disk image is created, and the
 packaging script verifies it again before writing the ZIP. Both refuse to ship a
@@ -84,8 +86,9 @@ build that fails verification. `.build/dist/SHA256SUMS` covers every artifact in
 that folder. No script publishes, uploads, or pushes anything.
 
 The disk image is compressed, ad-hoc signed to match the app, and contains
-`AutoSort.app` plus an `Applications` shortcut for drag-to-install. It is
-written with `hdiutil`; creating it needs no GUI session.
+`AutoSort.app` plus an `Applications` shortcut for drag-to-install. Both the
+volume and the `.dmg` file carry the AutoSort icon. It is written with
+`hdiutil`; creating it needs no GUI session.
 
 ## Permissions
 
@@ -177,6 +180,15 @@ Local only, no accounts, no telemetry, no network. See [PRIVACY.md](PRIVACY.md).
 | A rule never matches | Open the rule; an invalid filename pattern is flagged and never matches. |
 | Imported rules stay disabled | Each destination has to be authorized again; re-run the import and choose every folder. |
 | A settings file is unreadable | AutoSort leaves the file in place, writes a `.corrupt-<timestamp>` copy beside it, and refuses to overwrite your configuration. |
+
+## App icon
+
+![AutoSort app icon](docs/images/app-icon.png)
+
+The icon is drawn from code by `./scripts/make-icon.swift`, which writes the
+asset catalog plus the `.icns` used for the disk-image volume. The Release build
+bundles it from `Assets.xcassets`, and `./scripts/verify-release.sh` fails if the
+icon is missing or lacks its 1024 px rendition.
 
 ## Screenshots
 
