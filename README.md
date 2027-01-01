@@ -207,7 +207,15 @@ Screenshots of the menu bar popover and the Settings tabs are still pending.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md) — what has and has not been verified
 - [docs/MANUAL-TEST-CHECKLIST.md](docs/MANUAL-TEST-CHECKLIST.md) — release checks
 - [docs/M0-SPIKE-PROCEDURE.md](docs/M0-SPIKE-PROCEDURE.md) — the blocking source-identification gate
-- [PRIVACY.md](PRIVACY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [RELEASE_NOTES.md](RELEASE_NOTES.md)
+- [PRIVACY.md](PRIVACY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CONTRIBUTORS.md](CONTRIBUTORS.md) · [RELEASE_NOTES.md](RELEASE_NOTES.md)
+
+## Contributors
+
+AutoSort is designed and directed by
+[Tanush Kulkarni](https://github.com/viperwraith47). The implementation was
+written in collaboration with [Codex](https://openai.com/codex), OpenAI's coding
+agent, which is credited as an implementation contributor. See
+[CONTRIBUTORS.md](CONTRIBUTORS.md) for the exact split of responsibilities.
 
 ## License
 
