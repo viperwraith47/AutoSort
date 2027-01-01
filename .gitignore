@@ -1,0 +1,29 @@
+# Build output (XcodeGen regenerates the project; nothing here is source)
+.build/
+AutoSort.xcodeproj/
+*.xcodeproj
+*.xcworkspace
+
+# Xcode user state
+*.xcuserstate
+xcuserdata/
+DerivedData/
+
+# SwiftPM / editor state
+.swiftpm/
+.work/
+
+# Distribution artifacts
+*.zip
+*.dmg
+SHA256SUMS
+
+# Local machine noise
+.DS_Store
+*.log
+
+# Never commit runtime state, even by accident.
+rules.json
+bookmarks.json
+activity.json
+*.corrupt-*.json

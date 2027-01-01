@@ -1,0 +1,154 @@
+name: AutoSort
+
+options:
+  bundleIdPrefix: io.github.viperwraith47
+  createIntermediateGroups: true
+  groupSortPosition: top
+  deploymentTarget:
+    macOS: "15.0"
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGNING_REQUIRED: "YES"
+    CODE_SIGNING_ALLOWED: "YES"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: "NO"
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    DEAD_CODE_STRIPPING: "YES"
+    CLANG_ENABLE_MODULES: "YES"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: "NO"
+    GCC_TREAT_WARNINGS_AS_ERRORS: "NO"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+  configs:
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG $(inherited)"
+      ENABLE_TESTABILITY: "YES"
+      ONLY_ACTIVE_ARCH: "YES"
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      SWIFT_COMPILATION_MODE: wholemodule
+      ENABLE_TESTABILITY: "NO"
+      ONLY_ACTIVE_ARCH: "NO"
+      ARCHS: "arm64 x86_64"
+      VALIDATE_PRODUCT: "YES"
+      DEBUG_INFORMATION_FORMAT: "dwarf-with-dsym"
+      # Never let Xcode staple the debugger entitlement onto a shipping build.
+      CODE_SIGN_INJECT_BASE_ENTITLEMENTS: "NO"
+
+targets:
+  AutoSortCore:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: AutoSort/Core
+      - path: AutoSort/Services
+      - path: AutoSort/Persistence
+    settings:
+      base:
+        PRODUCT_NAME: AutoSortCore
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.viperwraith47.AutoSortCore
+        DEFINES_MODULE: "YES"
+        SKIP_INSTALL: "YES"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        MACH_O_TYPE: staticlib
+        SWIFT_INSTALL_OBJC_HEADER: "NO"
+
+  AutoSort:
+    type: application
+    platform: macOS
+    sources:
+      - path: AutoSort/App
+      - path: AutoSort/UI
+      - path: AutoSort/Resources
+        excludes:
+          - "*.entitlements"
+          - "Info.plist"
+    dependencies:
+      - target: AutoSortCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_NAME: AutoSort
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.viperwraith47.AutoSort
+        INFOPLIST_FILE: AutoSort/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AutoSort/Resources/AutoSort.entitlements
+        GENERATE_INFOPLIST_FILE: "NO"
+        COMBINE_HIDPI_IMAGES: "YES"
+
+  AutoSortTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AutoSortTests
+    dependencies:
+      - target: AutoSortCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.viperwraith47.AutoSortTests
+        GENERATE_INFOPLIST_FILE: "YES"
+        BUNDLE_LOADER: ""
+        TEST_HOST: ""
+
+  AutoSortIntegrationTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AutoSortIntegrationTests
+    dependencies:
+      - target: AutoSortCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.viperwraith47.AutoSortIntegrationTests
+        GENERATE_INFOPLIST_FILE: "YES"
+        BUNDLE_LOADER: ""
+        TEST_HOST: ""
+
+  AutoSortUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: AutoSortUITests
+    dependencies:
+      - target: AutoSort
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.viperwraith47.AutoSortUITests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: AutoSort
+
+schemes:
+  AutoSort:
+    build:
+      targets:
+        AutoSortCore: all
+        AutoSort: all
+        AutoSortTests: [test]
+        AutoSortIntegrationTests: [test]
+        AutoSortUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - AutoSortTests
+        - AutoSortIntegrationTests
+        - AutoSortUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+      customArchiveName: AutoSort

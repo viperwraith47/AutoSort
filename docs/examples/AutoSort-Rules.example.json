@@ -1,0 +1,50 @@
+{
+  "exportedAt" : "2027-01-01T00:00:00Z",
+  "format" : "io.github.viperwraith47.AutoSort.rules",
+  "rules" : [
+    {
+      "destinationLabel" : "Documents/Bills",
+      "fileType" : {
+        "fileExtension" : {
+          "_0" : "pdf"
+        }
+      },
+      "filenameGlob" : "invoice-*.pdf",
+      "isEnabled" : true,
+      "source" : {
+        "specific" : {
+          "_0" : "safari"
+        }
+      }
+    },
+    {
+      "destinationLabel" : "Pictures/Received",
+      "fileType" : {
+        "uniformType" : {
+          "identifier" : "public.image"
+        }
+      },
+      "isEnabled" : true,
+      "source" : {
+        "specific" : {
+          "_0" : "messages"
+        }
+      }
+    },
+    {
+      "destinationLabel" : "Downloads/Archives",
+      "fileType" : {
+        "fileExtension" : {
+          "_0" : "zip"
+        }
+      },
+      "isEnabled" : false,
+      "source" : {
+        "anyApp" : {
+
+        }
+      }
+    }
+  ],
+  "schemaVersion" : 1
+}
