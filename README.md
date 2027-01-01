@@ -6,6 +6,8 @@ your Mac.
 
 Source: <https://github.com/viperwraith47/AutoSort>
 
+Website: <https://viperwraith47.github.io/AutoSort/>
+
 The source and a v1.0.0 release are published. It builds locally, passes its
 automated tests, and packages into a universal ad-hoc-signed app; see
 [docs/VERIFICATION.md](docs/VERIFICATION.md) for exactly what has been checked.
