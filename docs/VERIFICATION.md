@@ -168,7 +168,17 @@ free-text agent name and an event identifier, not a bundle identifier.
 
 ## Publication status
 
-**Release-ready, not publicly released.** No repository was created, no commit
-was pushed, and no release asset was uploaded. Publication requires explicit
-owner authorization for repository creation, commit, push, and release, and it
-cannot happen before the blocking M0 gate is executed and passes.
+Source is published at <https://github.com/viperwraith47/AutoSort>
+(public, MIT, default branch `main`).
+
+| Check | Type | Result | Evidence | Date |
+|---|---|---|---|---|
+| Repository created and source pushed | Automated | PASS | `gh repo view` → `PUBLIC`, MIT detected, `main` at `9435ab0`; 91 blobs on the remote | 2027-01-01 |
+| No build output, generated project, user state, or artifacts on the remote | Automated | PASS | Remote tree contains no `.build/`, `.xcodeproj`, `rules.json`, `bookmarks.json`, `activity.json`, `.dmg`, or `.zip` | 2027-01-01 |
+| Scripts keep their executable bits on the remote | Automated | PASS | Tree modes `100755` for `build.sh`, `test.sh`, `verify-release.sh`, `package.sh`, `inspect-quarantine.sh` | 2027-01-01 |
+| A fresh clone builds | Automated | PASS | `git clone` into a disposable directory, then `./scripts/build.sh` → `BUILD SUCCEEDED` | 2027-01-01 |
+| No release published | — | — | No GitHub release or attached asset exists; the local DMG and ZIP have not been uploaded | 2027-01-01 |
+
+**Release-ready, not publicly released.** Publisher verification of an actual
+downloadable asset is still outstanding, and publishing a release cannot happen
+before the blocking M0 gate is executed and passes.

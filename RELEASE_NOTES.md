@@ -2,7 +2,9 @@
 
 ## v0.1.0 — unreleased
 
-**Status: built and packaged locally, not published.**
+**Status: source published, no release artifact published yet.**
+
+Source: <https://github.com/viperwraith47/AutoSort>
 
 AutoSort is a menu-bar app that watches one folder you choose and moves newly
 arrived files into destination folders according to ordered rules.

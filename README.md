@@ -4,8 +4,10 @@ A sandboxed macOS menu-bar app that watches one folder and moves newly arrived
 files into folders you choose, using rules you define. Everything happens on
 your Mac.
 
-AutoSort is not published yet. It builds locally, passes its automated tests,
-and packages into a universal ad-hoc-signed app; see
+Source: <https://github.com/viperwraith47/AutoSort>
+
+The source is published; no release has been published yet. It builds locally,
+passes its automated tests, and packages into a universal ad-hoc-signed app; see
 [docs/VERIFICATION.md](docs/VERIFICATION.md) for exactly what has been checked.
 
 ## What it does
@@ -41,17 +43,20 @@ alongside the ZIP.
 > block it or require an explicit user override. Building from source is
 > available.
 
+There is no downloadable release yet, so build it yourself as described below.
+
 If macOS refuses to open the app, you can approve it yourself in System
 Settings under Privacy & Security. Do not disable Gatekeeper and do not strip
 quarantine attributes. If the downloaded app cannot be approved on your Mac,
-build it from source instead. No release has been published yet, so the only
-current source of the app is a local build.
+build it from source instead.
 
 ## Building from source
 
 Requirements: macOS 15 or later, Xcode with Swift 6, and XcodeGen.
 
 ```sh
+git clone https://github.com/viperwraith47/AutoSort.git
+cd AutoSort
 brew install xcodegen
 xcodegen generate
 ./scripts/build.sh              # Debug
